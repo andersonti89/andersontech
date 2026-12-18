@@ -250,6 +250,13 @@
   }
   .card .paybtn:hover{filter:brightness(1.1);}
   .card .paybtn:disabled{opacity:.6; cursor:wait;}
+  .card .promo-badge{
+    position:absolute; top:12px; right:12px; z-index:2;
+    background:var(--red); color:#fff; font-family:'Space Mono',monospace;
+    font-weight:700; font-size:12px; padding:5px 9px; border-radius:999px;
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  .card .oldprice{font-family:'Space Mono',monospace; font-size:12px; color:#5C6784; text-decoration:line-through;}
   .card .paynote{font-family:'Space Mono',monospace; font-size:10px; color:#5C6784; text-align:center; margin-top:6px;}
 
   .empty{
@@ -424,7 +431,7 @@ const categories = [
     {name:'iPhone Duo 512GB', specs:'Novo', colors:'Azul / Branco', price:18809.99, img:'https://i.blogs.es/e551cb/iphone-duo-049/450_1000.jpeg'},
   ]},
   { id:'xiaomi', name:'Xiaomi', color:'var(--xiaomi)', products:[
-    {name:'Redmi A7 Pro (4RAM) 128GB', specs:'4RAM · 128GB', colors:'Azul', price:874.99},
+    {name:'Redmi A7 Pro (4RAM) 128GB', specs:'4RAM · 128GB', colors:'Azul', price:799.00, oldPrice:899.00},
     {name:'Poco C71 (4RAM) 128GB', specs:'4RAM · 128GB', colors:'Dourado / Azul', price:937.50},
     {name:'Redmi 15C (8RAM) 256GB', specs:'8RAM · 256GB', colors:'Verde', price:1349.99, img:'images/xiaomi-redmi-15c-8ram-256gb-azul.jpg'},
     {name:'Poco C81 Pro (4RAM) 128GB', specs:'4RAM · 128GB', colors:'Dourado', price:874.99},
@@ -835,6 +842,7 @@ categories.forEach(cat=>{
     card.dataset.search = (p.name + ' ' + p.colors + ' ' + cat.name).toLowerCase();
     card.innerHTML = `
       <div class="brand-bar" style="background:${cat.color}"></div>
+      ${p.oldPrice ? `<div class="promo-badge">-${Math.round((1-p.price/p.oldPrice)*100)}%</div>` : ''}
       <div class="thumb">
         <img src="${imgPath(cat.id, p)}" alt="${p.name}" loading="lazy" referrerpolicy="no-referrer"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -846,7 +854,7 @@ categories.forEach(cat=>{
       ${p.specs ? `<div class="specs">${p.specs}</div>` : ''}
       ${p.colors ? `<div class="colors">Cores: ${p.colors}</div>` : ''}
       <div class="pricerow">
-        <div class="price"><small>à vista</small>R$ ${fmt(p.price)}</div>
+        <div class="price"><small>à vista</small>${p.oldPrice ? `<span class="oldprice">R$ ${fmt(p.oldPrice)}</span> ` : ''}R$ ${fmt(p.price)}</div>
         <a class="buy" href="${waLink(p.name, p.price)}" target="_blank" rel="noopener" aria-label="Comprar via WhatsApp">
           <svg viewBox="0 0 24 24" fill="#06210F"><path d="M17.6 6.3A8.9 8.9 0 0 0 3.3 17L2 22l5.2-1.4A8.9 8.9 0 1 0 17.6 6.3ZM12 20.4a7.4 7.4 0 0 1-3.8-1l-.3-.2-2.8.8.8-2.7-.2-.3A7.5 7.5 0 1 1 12 20.4Zm4.1-5.6c-.2-.1-1.3-.6-1.5-.7s-.4-.1-.5.1-.6.7-.7.9-.3.2-.5.1a6.1 6.1 0 0 1-1.8-1.1 6.8 6.8 0 0 1-1.2-1.5c-.1-.2 0-.4.1-.5l.4-.4a1.6 1.6 0 0 0 .2-.4.4.4 0 0 0 0-.4c-.1-.1-.5-1.2-.7-1.7s-.4-.4-.5-.4h-.4a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.8 2c0 1.2.9 2.3 1 2.5s1.7 2.7 4.2 3.7a5.1 5.1 0 0 0 3 .6 2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c-.1-.1-.2-.2-.4-.3Z"/></svg>
         </a>
