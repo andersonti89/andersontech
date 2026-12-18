@@ -241,6 +241,14 @@
   }
   .card .buy:hover{transform:scale(1.08);}
   .card .buy svg{width:18px; height:18px;}
+  .card .paybtn{
+    margin-top:12px; width:100%; padding:11px; border:none; border-radius:10px; cursor:pointer;
+    background:linear-gradient(135deg, var(--cyan), var(--blue)); color:#050914;
+    font-family:'Inter',sans-serif; font-weight:800; font-size:13.5px; transition:filter .15s ease;
+  }
+  .card .paybtn:hover{filter:brightness(1.1);}
+  .card .paybtn:disabled{opacity:.6; cursor:wait;}
+  .card .paynote{font-family:'Space Mono',monospace; font-size:10px; color:#5C6784; text-align:center; margin-top:6px;}
 
   .empty{
     text-align:center; padding:60px 20px; font-family:'Space Mono',monospace; color:var(--text-dim); display:none;
@@ -655,11 +663,36 @@ categories.forEach(cat=>{
           <svg viewBox="0 0 24 24" fill="#06210F"><path d="M17.6 6.3A8.9 8.9 0 0 0 3.3 17L2 22l5.2-1.4A8.9 8.9 0 1 0 17.6 6.3ZM12 20.4a7.4 7.4 0 0 1-3.8-1l-.3-.2-2.8.8.8-2.7-.2-.3A7.5 7.5 0 1 1 12 20.4Zm4.1-5.6c-.2-.1-1.3-.6-1.5-.7s-.4-.1-.5.1-.6.7-.7.9-.3.2-.5.1a6.1 6.1 0 0 1-1.8-1.1 6.8 6.8 0 0 1-1.2-1.5c-.1-.2 0-.4.1-.5l.4-.4a1.6 1.6 0 0 0 .2-.4.4.4 0 0 0 0-.4c-.1-.1-.5-1.2-.7-1.7s-.4-.4-.5-.4h-.4a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.8 2c0 1.2.9 2.3 1 2.5s1.7 2.7 4.2 3.7a5.1 5.1 0 0 0 3 .6 2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c-.1-.1-.2-.2-.4-.3Z"/></svg>
         </a>
       </div>
+      <button class="paybtn" data-name="${p.name}" data-price="${p.price}">Comprar agora</button>
+      <div class="paynote">Pix ou cartão em até 12x</div>
     `;
     grid.appendChild(card);
   });
 
   catalog.appendChild(section);
+});
+
+
+document.addEventListener('click', async (e)=>{
+  const btn = e.target.closest('.paybtn');
+  if(!btn) return;
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = 'Gerando pagamento...';
+  try{
+    const r = await fetch('/api/checkout', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ name: btn.dataset.name, price: Number(btn.dataset.price) })
+    });
+    const data = await r.json().catch(()=>({}));
+    if(!r.ok || !data.url) throw new Error('checkout');
+    window.location.href = data.url;
+  }catch(err){
+    btn.disabled = false;
+    btn.textContent = original;
+    alert('Não foi possível gerar o pagamento agora. Chame no WhatsApp que a gente resolve.');
+  }
 });
 
 const search = document.getElementById('search');
