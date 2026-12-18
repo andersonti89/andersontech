@@ -345,6 +345,7 @@
 
 <nav class="catnav">
   <div class="catnav-inner" id="catnav"></div>
+  <div class="catnav-inner" id="pricenav" style="padding-top:0"></div>
 </nav>
 
 <main class="catalog" id="catalog"></main>
@@ -812,15 +813,57 @@ categories.forEach(cat=>{
   catnav.appendChild(pill);
 });
 
+let activeCategory = 'all';
+let activePrice = 'all';
+const priceRanges = [
+  ['all','Todos os preços'],
+  ['0-500','Até R$ 500'],
+  ['500-1000','R$ 500 – 1.000'],
+  ['1000-2000','R$ 1.000 – 2.000'],
+  ['2000-5000','R$ 2.000 – 5.000'],
+  ['5000-999999','Acima de R$ 5.000']
+];
+const pricenav = document.getElementById('pricenav');
+priceRanges.forEach(([value,label],i)=>{
+  const pill = document.createElement('div');
+  pill.className = 'pill' + (i===0 ? ' active' : '');
+  pill.dataset.price = value;
+  pill.textContent = label;
+  pricenav.appendChild(pill);
+});
+function applyFilters(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const [min,max] = activePrice==='all' ? [0,Infinity] : activePrice.split('-').map(Number);
+  let visibleTotal = 0;
+  document.querySelectorAll('.section').forEach(sec=>{
+    let sectionVisible = 0;
+    const catMatch = (activeCategory==='all' || sec.dataset.id===activeCategory);
+    sec.querySelectorAll('.card').forEach(card=>{
+      const price = Number(card.dataset.price);
+      const match = catMatch && card.dataset.search.includes(q) && price>=min && price<=max;
+      card.style.display = match ? '' : 'none';
+      if(match) sectionVisible++;
+    });
+    sec.style.display = sectionVisible>0 ? '' : 'none';
+    visibleTotal += sectionVisible;
+  });
+  document.getElementById('empty').style.display = visibleTotal===0 ? 'block' : 'none';
+}
 catnav.addEventListener('click', e=>{
   const pill = e.target.closest('.pill');
   if(!pill) return;
   [...catnav.children].forEach(p=>p.classList.remove('active'));
   pill.classList.add('active');
-  const target = pill.dataset.target;
-  document.querySelectorAll('.section').forEach(sec=>{
-    sec.style.display = (target==='all' || sec.dataset.id===target) ? '' : 'none';
-  });
+  activeCategory = pill.dataset.target;
+  applyFilters();
+});
+pricenav.addEventListener('click', e=>{
+  const pill = e.target.closest('.pill');
+  if(!pill) return;
+  [...pricenav.children].forEach(p=>p.classList.remove('active'));
+  pill.classList.add('active');
+  activePrice = pill.dataset.price;
+  applyFilters();
 });
 
 function waLink(productName, price){
@@ -847,6 +890,7 @@ categories.forEach(cat=>{
     const card = document.createElement('div');
     card.className = 'card';
     card.dataset.search = (p.name + ' ' + p.colors + ' ' + cat.name).toLowerCase();
+    card.dataset.price = p.price;
     card.innerHTML = `
       <div class="brand-bar" style="background:${cat.color}"></div>
       ${p.oldPrice ? `<div class="promo-badge">-${Math.round((1-p.price/p.oldPrice)*100)}%</div>` : ''}
@@ -899,26 +943,7 @@ document.addEventListener('click', async (e)=>{
 });
 
 const search = document.getElementById('search');
-const empty = document.getElementById('empty');
-search.addEventListener('input', ()=>{
-  const q = search.value.trim().toLowerCase();
-  let visibleTotal = 0;
-  document.querySelectorAll('.section').forEach(sec=>{
-    let sectionVisible = 0;
-    sec.querySelectorAll('.card').forEach(card=>{
-      const match = card.dataset.search.includes(q);
-      card.style.display = match ? '' : 'none';
-      if(match) sectionVisible++;
-    });
-    sec.style.display = (q==='' || sectionVisible>0) ? '' : 'none';
-    visibleTotal += sectionVisible;
-  });
-  if(q!==''){
-    [...catnav.children].forEach(p=>p.classList.remove('active'));
-    catnav.firstChild.classList.add('active');
-  }
-  empty.style.display = (q!=='' && visibleTotal===0) ? 'block' : 'none';
-});
+search.addEventListener('input', applyFilters);
 </script>
 </body>
 </html>
