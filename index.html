@@ -346,6 +346,7 @@
 <nav class="catnav">
   <div class="catnav-inner" id="catnav"></div>
   <div class="catnav-inner" id="pricenav" style="padding-top:0"></div>
+  <div class="catnav-inner" id="sortnav" style="padding-top:0"></div>
 </nav>
 
 <main class="catalog" id="catalog"></main>
@@ -856,6 +857,31 @@ catnav.addEventListener('click', e=>{
   pill.classList.add('active');
   activeCategory = pill.dataset.target;
   applyFilters();
+});
+const sortnav = document.getElementById('sortnav');
+[['default','Ordenar: padrão'],['asc','Menor preço'],['desc','Maior preço']].forEach(([value,label],i)=>{
+  const pill = document.createElement('div');
+  pill.className = 'pill' + (i===0 ? ' active' : '');
+  pill.dataset.sort = value;
+  pill.textContent = label;
+  sortnav.appendChild(pill);
+});
+sortnav.addEventListener('click', e=>{
+  const pill = e.target.closest('.pill');
+  if(!pill) return;
+  [...sortnav.children].forEach(p=>p.classList.remove('active'));
+  pill.classList.add('active');
+  const mode = pill.dataset.sort;
+  document.querySelectorAll('.section .grid').forEach(grid=>{
+    const cards = [...grid.children];
+    cards.forEach((card,i)=>{ if(card.dataset.order===undefined) card.dataset.order = i; });
+    cards.sort((a,b)=>{
+      if(mode==='asc') return Number(a.dataset.price)-Number(b.dataset.price);
+      if(mode==='desc') return Number(b.dataset.price)-Number(a.dataset.price);
+      return Number(a.dataset.order)-Number(b.dataset.order);
+    });
+    cards.forEach(card=>grid.appendChild(card));
+  });
 });
 pricenav.addEventListener('click', e=>{
   const pill = e.target.closest('.pill');
