@@ -680,7 +680,7 @@ document.addEventListener('click', async (e)=>{
   const original = btn.textContent;
   btn.textContent = 'Gerando pagamento...';
   try{
-    const r = await fetch('/api/checkout', {
+    const r = await fetch('https://andersontech-six.vercel.app/api/checkout', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ name: btn.dataset.name, price: Number(btn.dataset.price) })
