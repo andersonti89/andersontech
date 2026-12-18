@@ -788,6 +788,13 @@ function imgPath(catId, p){
   return `images/${slugify(catId + '-' + p.name + (color ? '-' + color : ''))}.jpg`;
 }
 
+const promoProducts = categories.flatMap(cat =>
+  cat.products.filter(p => p.oldPrice).map(p => ({...p, img: imgPath(cat.id, p)}))
+);
+if (promoProducts.length) {
+  categories.unshift({ id:'promocoes', name:'Promoções', color:'var(--red)', products: promoProducts });
+}
+
 const catnav = document.getElementById('catnav');
 const catalog = document.getElementById('catalog');
 
